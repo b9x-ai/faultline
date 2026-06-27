@@ -1,0 +1,71 @@
+{
+  "nodes": {
+    "model.shop.stg_orders": {
+      "resource_type": "model",
+      "name": "stg_orders",
+      "depends_on": {
+        "nodes": []
+      },
+      "compiled_code": "select id, order_amount from raw.orders",
+      "columns": {
+        "id": {
+          "name": "id"
+        },
+        "order_amount": {
+          "name": "order_amount"
+        }
+      }
+    },
+    "model.shop.orders": {
+      "resource_type": "model",
+      "name": "orders",
+      "depends_on": {
+        "nodes": [
+          "model.shop.stg_orders"
+        ]
+      },
+      "compiled_code": "select id, amount from stg_orders",
+      "columns": {
+        "id": {
+          "name": "id"
+        },
+        "amount": {
+          "name": "amount"
+        }
+      }
+    },
+    "model.shop.orders_audit": {
+      "resource_type": "model",
+      "name": "orders_audit",
+      "depends_on": {
+        "nodes": [
+          "model.shop.stg_orders"
+        ]
+      },
+      "compiled_code": "select * from stg_orders",
+      "columns": {
+        "id": {
+          "name": "id"
+        },
+        "amount": {
+          "name": "amount"
+        }
+      }
+    },
+    "model.shop.order_count": {
+      "resource_type": "model",
+      "name": "order_count",
+      "depends_on": {
+        "nodes": [
+          "model.shop.stg_orders"
+        ]
+      },
+      "compiled_code": "select id from stg_orders",
+      "columns": {
+        "id": {
+          "name": "id"
+        }
+      }
+    }
+  }
+}

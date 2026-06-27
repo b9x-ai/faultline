@@ -1,0 +1,39 @@
+# Faultline — impact analysis on every pull request.
+# Drop this into your dbt repo. Adjust the dbt adapter for your warehouse.
+name: Faultline
+on: pull_request
+
+jobs:
+  faultline:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install dbt-core b9x-faultline   # add your adapter, e.g. dbt-snowflake
+
+      - name: Compile both branches
+        run: |
+          git checkout ${{ github.base_ref }}
+          dbt compile --target ci || true
+          cp target/manifest.json base.json
+          git checkout ${{ github.sha }}
+          dbt compile --target ci || true
+          cp target/manifest.json head.json
+
+      - name: Run Faultline
+        run: faultline --base base.json --head head.json --output comment.md --fail-on-break
+        continue-on-error: true
+
+      - name: Post comment
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          path: comment.md
